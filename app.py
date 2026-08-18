@@ -16,6 +16,7 @@ sometimes need Phase 3 to fix. That's expected and fine for a proof of
 concept.
 """
 
+import os
 import re
 import sqlite3
 import streamlit as st
@@ -23,7 +24,18 @@ import streamlit as st
 DB_PATH = "faculty.db"
 
 
+def ensure_db_exists():
+    """Build faculty.db from seed_data.py on first run if it isn't there yet.
+    This matters for deployment: faculty.db is gitignored on purpose (it's a
+    generated artifact, not source data), so a freshly-deployed server won't
+    have one until this runs once."""
+    if not os.path.exists(DB_PATH):
+        import seed_data
+        seed_data.seed(DB_PATH)
+
+
 def get_connection():
+    ensure_db_exists()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
